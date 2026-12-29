@@ -1,0 +1,16 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+python-docx>=1.1
+pytest>=8.0
+httpx>=0.27
+librosa>=0.10
+numpy>=1.24
+scipy>=1.10
+Pillow>=10.0
+imageio-ffmpeg>=0.5
+onnxruntime>=1.17
+opencv-python-headless>=4.8
+edge-tts>=6.1
+pyttsx3>=2.90
+dashscope>=1.20

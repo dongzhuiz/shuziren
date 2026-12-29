@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>互动网课 · 会讲课的我</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1b263d;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+a,button,input,select,textarea{font:inherit;color:inherit}button,a{cursor:pointer;text-decoration:none;color:#0664d5;font-weight:600}
+button,.btn{border:none;background:#eaf2ff;padding:9px 15px;border-radius:11px;display:inline-block;text-align:center}
+button:hover,a:hover{filter:brightness(.89)}button:disabled{opacity:.5;cursor:wait}.primary{color:white;background:#086ce3}
+main,nav{max-width:1170px;margin:auto;padding:24px}header{background:white;border-bottom:1px solid #e4e9f1}nav,.flex,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding-block:15px;gap:22px}nav strong{border-left:1px solid #d7deea;padding-left:22px}nav a:last-child,.right{margin-left:auto}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px;margin:24px 0 10px}h3{font-size:16px}p,small,.muted{color:#606e86;font-size:14px}
+.panel,details{background:white;border-radius:17px;border:1px solid #e0e6ef;padding:20px;min-width:0;overflow-wrap:anywhere}
+.row{padding:15px 0;border-bottom:1px solid #edf0f5}.row:first-child{padding-top:0}.row:last-child{padding-bottom:0;border:0}
+.grow{flex:1;min-width:145px}.catalog,.editor{display:grid;gap:16px;align-items:start}.catalog{grid-template-columns:repeat(auto-fit,minmax(min(318px,100%),1fr))}
+.catalog .panel{display:grid;gap:12px}.catalog video,video{width:100%;aspect-ratio:16/9;border-radius:11px;background:#121a28;display:block}
+.editor{grid-template-columns:45% 1fr;gap:24px;margin-top:20px}.editor>section{min-width:0}.sticky{position:sticky;top:74px;max-height:calc(100vh - 88px);overflow:auto}
+input,select,textarea{border:1px solid #ccd6e4;padding:9px 11px;border-radius:9px;width:100%;background:white;min-width:0}
+input[type=radio],input[type=checkbox]{width:19px;height:19px;accent-color:#096be0;flex:none}label{display:block;margin-top:12px;font-size:14px;font-weight:600}
+textarea{resize:vertical}select,.time{width:auto;max-width:135px}.option{flex-wrap:nowrap;margin:7px 0}.option button,.quiet{background:none;padding:4px}
+.danger{color:#aa3c40}details{margin-bottom:10px;padding:15px}summary{cursor:pointer;font-weight:600}summary span{color:#086ce3;margin-right:10px}
+.actions{position:sticky;top:0;z-index:2;background:#f4f6fa;padding:10px 0}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202d46;color:white;padding:12px 20px;max-width:95%;width:max-content;border-radius:12px;z-index:4}
+.track{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.track button{font-size:13px;padding:6px 10px}
+.cues{max-height:24vh;overflow:auto;margin-top:12px}.cues button{text-align:left;display:block;margin-bottom:4px;width:100%;font-weight:400}
+#preview{width:min(1120px,96vw);height:94vh;border:0;border-radius:18px;padding:12px}#preview::backdrop{background:#16274299}iframe{border:0;width:100%;height:calc(100% - 54px)}
+@media(max-width:760px){main,nav{padding:14px}.editor{grid-template-columns:1fr;gap:0}.sticky{position:static;max-height:none}.actions{gap:6px}.actions button{padding:8px;font-size:14px}.actions small{width:100%}.panel{padding:14px}nav{gap:10px}nav strong{padding-left:10px}h1{font-size:25px}}
+dialog#ai{width:min(690px,95vw);max-height:90dvh;padding:0;border:0;border-radius:18px;color:inherit}
+#ai::backdrop{background:#16274288}
+#ai header,#ai footer{position:sticky;padding:14px 20px;background:white;z-index:1}
+#ai header{top:0}#ai footer{bottom:0;border-top:1px solid #e0e6ef}
+#ai h2,#ai label{margin:0}
+#ai-settings,#suggestions{padding:16px 20px}
+#ai-settings{display:grid;gap:12px}
+#ai-settings select{margin-left:5px}
+#ai-settings textarea{display:block;margin-top:4px;font-weight:400}
+#ai-message{padding:0 20px;color:#994107;overflow-wrap:anywhere}
+#ai-review{display:grid;gap:12px}
+#ai-review article{border:1px solid #dce5f1;border-radius:12px;padding:14px;overflow-wrap:anywhere}
+#ai-review label{cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+#ai-review ol{padding-left:32px;margin:8px 0}
+#ai-review p{white-space:pre-wrap;margin-top:6px}
+#ai-review strong{color:#087652}
+#ai-open{margin-bottom:12px}
+#ai [hidden]{display:none}
+@media(max-width:500px){#ai footer{padding:10px}#ai button{padding:8px 10px}}
+</style>
+<header><nav><a href="/">‹ 工作台</a><strong>互动网课</strong><a href="/#/final">成片库</a></nav></header>
+<main id="main">正在读取课程…</main>
+<div id="notice" hidden role="status"></div>
+<dialog id="preview"><button onclick="this.parentNode.close()">‹ 结束试学，返回编辑</button><iframe title="课程试学"></iframe></dialog>
+<dialog id="ai" aria-labelledby="ai-title">
+  <header class="flex"><h2 id="ai-title">AI 自动出题</h2>
+    <button class="quiet right" id="ai-close">返回编辑</button>
+  </header>
+  <form id="ai-settings">
+    <label>出题依据
+      <textarea id="material" rows="7" maxlength="12000" required placeholder="粘贴本课讲稿或填写知识点，可在每行开头标注句末秒数"></textarea>
+    </label>
+    <label>命题要求（可选）
+      <textarea id="focus" rows="2" maxlength="300" placeholder="例如，面向高二学生，重点考查端点为什么不能取等号"></textarea>
+    </label>
+    <div class="flex">
+      <label>随堂互动<select id="stop-count"></select></label>
+      <label>课末单选<select id="quiz-count"></select></label>
+    </div>
+    <p>生成时会把上面的文字、视频时长和题量发送给 DeepSeek。发布时课末测验可设为 0 题或 3–5 题。</p>
+    <button class="primary" id="generate">生成候选题</button>
+  </form>
+  <p role="status" id="ai-message"></p>
+  <section id="suggestions" hidden>
+    <p>勾选想用的题目，核对答案和解析。加入后可以继续修改。</p>
+    <div id="ai-review"></div>
+  </section>
+  <footer id="ai-tools" hidden>
+    <div class="flex"><button id="ai-back">调整要求</button>
+      <label id="replace-label"><input type="checkbox" id="replace">替换所选题类的原题</label>
+      <button class="primary right" id="apply-ai">加入课程</button>
+    </div>
+    <p id="ai-summary" role="status"></p>
+  </footer>
+</dialog>
+<script>
+const $=id=>document.getElementById(id), main=$('main'), params=new URLSearchParams(location.search);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const media=w=>'/files/'+w.video.split('/').map(encodeURIComponent).join('/');
+const types={single:'单选',multi:'多选',open:'问答'};
+let course,d,work,dirty=false,saving=false,timer;
+function notice(message){
+  $('notice').textContent=message;$('notice').hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>$('notice').hidden=true,4500);
+}
+async function request(url,options){
+  let r;
+  try{r=await fetch(url,options)}catch{throw Error('无法连接本地服务，请检查后重试')}
+  if(!r.ok)throw Error((await r.json().catch(()=>({}))).detail||'操作失败，请重试');
+  return r.json();
+}
+function links(c){
+  if(!c.published)return '';
+  const path='/courses/'+encodeURIComponent(c.id);
+  return '<a class="btn" target="_blank" href="'+path+'/play">进入已发布课程</a><a class="btn" href="'+path+'/export">下载离线包</a>';
+}
+function catalog({courses,works}){
+  const sample=works.some(w=>w.id==='cubic-100');
+  main.innerHTML=`<div class="flex"><h1>我的互动网课</h1>${sample?'<a class="right" href="/lesson">试学三次函数示范课 ↗</a>':''}</div>
+    <p>选择一条成片，在讲解中插入问题，再发布给学生。</p>
+    ${courses.length?`<h2>最近编辑</h2><section class="panel">${courses.map(c=>`<div class="row">
+    <div class="grow"><h3>${esc(c.title||'未命名课程')}</h3><p>${c.published?(c.changed?'有未发布的修改':'已发布'):'草稿'} · ${c.count} 次互动 · ${c.quiz} 道测验 · ${c.updated.slice(0,16).replace('T',' ')}</p></div>
+    ${links(c)}<a class="btn primary" href="?edit=${c.id}">继续编辑</a></div>`).join('')}</section>`:''}
+    <div class="flex"><h2>从成片新建</h2><a class="right" href="/#/materials">上传素材制作新视频 ›</a></div>
+    <section class="catalog">${works.map(w=>`<article class="panel"><video controls playsinline preload="metadata" src="${media(w)}" poster="${w.poster?media({video:w.poster}):''}"></video>
+    <h3>${esc(w.title)}</h3><div class="flex"><p>${w.seconds} 秒 · ${esc(w.created_at?.slice(0,10))}</p><a class="btn right" href="?work=${encodeURIComponent(w.id)}">用这条编课</a></div></article>`).join('')||'<div class="panel">还没有成片。请先上传照片和文本，编辑讲稿，完成单人或双人合成。</div>'}</section>`;
+}
+function editor(){
+  main.innerHTML=`<a href="/courses">‹ 我的互动网课</a>
+    <div class="actions"><strong>课程编辑</strong><small class="grow" id="status"></small>
+    <button data-act="save">保存草稿</button><button data-act="preview">试学</button><button class="primary" data-act="publish">发布课程</button></div>
+    <div class="editor"><section class="sticky panel">
+    <video id="movie" controls playsinline preload="metadata" src="${media(work)}"></video>
+    <div class="track" id="track"></div>
+    <div class="flex"><strong id="clock">0:00</strong><p>/ ${work.seconds} 秒</p>
+    <button class="primary right" data-act="add">在此处加互动</button></div>
+    <p style="margin-top:12px">拖动视频定位，也可以在题目里填写秒数。停在开头时默认取视频中点。</p>
+    ${work.cues?.length?`<details class="cues"><summary>按讲稿定位 · ${work.cues.length} 句</summary>${work.cues.map(q=>`<button data-act="seek" data-time="${Number(q.end)}">${clock(q.end)}　${esc(q.text)}</button>`).join('')}</details>`:''}
+    <label>课程名称<input id="title" maxlength="120" value="${esc(d.title)}"></label><p>源视频 · ${esc(work.title)}</p>
+    <div class="flex" style="margin-top:14px" id="links"></div>
+    </section><section><div class="flex"><h2 style="margin-top:0">随堂互动</h2>
+    <button class="right" id="ai-open">AI 自动出题</button></div>
+    <div id="stops"></div><h2>课末测验</h2><p>可选 3–5 道单选题，每题作答一次，按正确率计分。</p>
+    <div style="margin-top:12px" id="quiz"></div><div class="flex" id="quiztools"></div></section></div>`;
+  $('movie').ontimeupdate=()=>$('clock').textContent=clock($('movie').currentTime);
+  $('movie').onerror=()=>notice('视频无法播放，请检查源文件');
+  setupAI();
+  render();
+}
+let candidates=[];
+function setupAI(){
+  const cues=work.cues||[];
+  $('material').value=cues.map(q=>'['+Number(q.end)+' 秒] '+q.text).join('\n');
+  for(const id of ['stop-count','quiz-count']){
+    for(let count=0;count<=5;count++){
+      $(id).add(new Option(count+' 题',String(count)));
+    }
+  }
+  $('stop-count').value=d.stops.length?'0':'3';
+  $('quiz-count').value=d.quiz.length?String(Math.max(0,4-d.quiz.length)):'4';
+  if(!$('stop-count').selectedIndex&&!$('quiz-count').selectedIndex)$('stop-count').value='1';
+  $('ai-open').onclick=()=>{
+    $('movie').pause();
+    $('ai').showModal();
+    if(candidates.length)updateSelection();
+  };
+  $('ai-close').onclick=()=>$('ai').close();
+  $('ai-settings').onsubmit=generateQuestions;
+  $('ai-back').onclick=()=>{
+    $('ai-tools').hidden=true;
+    $('suggestions').hidden=true;
+    $('ai-settings').hidden=false;
+    $('ai').scrollTop=0;
+  };
+  $('ai-review').onchange=updateSelection;
+  $('replace').onchange=updateSelection;
+  $('apply-ai').onclick=applyQuestions;
+}
+async function generateQuestions(event){
+  event.preventDefault();
+  const button=$('generate');
+  if(button.disabled)return;
+  const payload={
+    id:course.id||'',work:work.id,material:$('material').value,focus:$('focus').value,
+    stops:Number($('stop-count').value),quiz:Number($('quiz-count').value)
+  };
+  const message=$('ai-message');
+  if(!payload.material.trim()||!payload.stops&&!payload.quiz){
+    message.textContent='请填写出题依据，并至少选择一道题。';
+    return;
+  }
+  button.disabled=true;
+  button.textContent='正在生成题目和解析…';
+  $('ai-settings').inert=true;
+  message.textContent='';
+  try{
+    const result=await request('/api/courses/questions',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
+    });
+    candidates=[...result.stops,...result.quiz];
+    $('ai-review').innerHTML=candidates.map((q,i)=>{
+      const group=i<result.stops.length?'stops':'quiz';
+      const title=group==='stops'?q.at+' 秒 · '+types[q.kind]:'课末单选';
+      const options=q.options.map((v,j)=>'<li>'+(q.correct.includes(j)?
+        '<strong>'+esc(v)+' ✓</strong>':esc(v))+'</li>').join('');
+      return `<article><label><input type="checkbox" value="${i}" data-target="${group}" checked>
+        <span><small>${title}</small><br>${esc(q.text)}</span></label>
+        ${options?'<ol type="A">'+options+'</ol>':''}
+        ${q.hint?'<p>提示　'+esc(q.hint)+'</p>':''}
+        ${q.follow?'<p>追问　'+esc(q.follow)+'</p>':''}
+        <p>${q.kind==='open'?'参考答案':'解析'}　${esc(q.explanation)}</p></article>`;
+    }).join('');
+    $('replace').checked=false;
+    $('ai-settings').hidden=true;
+    $('suggestions').hidden=false;
+    $('ai-tools').hidden=false;
+    $('ai').scrollTop=0;
+    updateSelection();
+  }catch(error){
+    message.textContent=error.message;
+    message.scrollIntoView({block:'nearest'});
+  }finally{
+    button.disabled=false;
+    button.textContent='生成候选题';
+    $('ai-settings').inert=false;
+  }
+}
+function updateSelection(){
+  const selected={stops:[],quiz:[]};
+  for(const input of $('ai-review').querySelectorAll('input:checked')){
+    selected[input.dataset.target].push(candidates[Number(input.value)]);
+  }
+  const count=selected.stops.length+selected.quiz.length;
+  const next={};
+  let removed=0;
+  $('replace-label').hidden=!d.stops.length&&!d.quiz.length;
+  for(const group of ['stops','quiz']){
+    const replace=$('replace').checked&&selected[group].length;
+    if(replace)removed+=d[group].length;
+    next[group]=replace?selected[group]:d[group].concat(selected[group]);
+  }
+  next.stops.sort((a,b)=>a.at-b.at);
+  const times=new Set(next.stops.map(q=>q.at));
+  let error='';
+  if(!count)error='请至少勾选一道题。';
+  else if(next.stops.length>30||next.quiz.length>5)error='课程最多 30 次互动、5 道测验，请减少勾选或替换原题。';
+  else if(times.size!==next.stops.length)error='互动时间重复，请取消冲突题目或调整原题时间。';
+  $('apply-ai').disabled=Boolean(error);
+  $('apply-ai').textContent='加入 '+count+' 题';
+  $('ai-summary').textContent=error||((removed?'将移除 '+removed+' 道原题。':'')+
+    '加入后共 '+next.stops.length+' 次互动、'+next.quiz.length+' 道课末单选。');
+  return {next,removed,error};
+}
+function applyQuestions(){
+  const {next,removed,error}=updateSelection();
+  if(error)return;
+  if(removed&&!confirm('确认替换 '+removed+' 道原题？'))return;
+  d.stops=next.stops;
+  d.quiz=next.quiz;
+  dirty=true;
+  const first=d.stops.findIndex(q=>candidates.includes(q));
+  const open=first>=0?'stops'+first:'quiz'+d.quiz.findIndex(q=>candidates.includes(q));
+  candidates=[];
+  $('ai-back').click();
+  $('ai').close();
+  render(open);
+  reveal(open);
+  notice('已加入编辑页，核对后可保存草稿或试学');
+}
+function status(){
+  $('status').textContent=saving?'保存中…':dirty?'尚未保存':!course.id?'新课程':course.published&&JSON.stringify(d)===JSON.stringify(course.published)?'当前版本已发布':'草稿已保存';
+  $('links').innerHTML=links(course);
+}
+function question(group,q,i,open){
+  const stop=group==='stops', code=group+i;
+  return `<details id="${code}" data-group="${group}" data-index="${i}" ${open===code?'open':''}>
+    <summary><span>${stop?q.at+' 秒':(i+1)+'.'} · ${types[q.kind]}</span><b>${esc(q.text||'请填写题目')}</b></summary>
+    <div class="flex" style="margin-top:12px">${stop?`<input aria-label="停顿秒数" class="time" type="number" step="0.1" min="0.1" max="${work.seconds}" data-key="at" value="${q.at}">
+    <button data-act="seek" data-time="${q.at}">定位</button>
+    <select data-key="kind" aria-label="题型">${Object.entries(types).map(([k,v])=>`<option value="${k}" ${q.kind===k?'selected':''}>${v}</option>`).join('')}</select>`:''}
+    <button class="right danger quiet" data-act="remove">删除</button></div>
+    <label>题目<textarea maxlength="1000" data-key="text" rows="2">${esc(q.text)}</textarea></label>
+    ${q.kind==='open'?`<label>追问（可选）<input maxlength="1000" data-key="follow" value="${esc(q.follow)}"></label>`:`
+    <p>勾选正确答案${q.kind==='multi'?'（至少两项）':''}</p>
+    ${q.options.map((v,j)=>`<div class="flex option"><input aria-label="正确选项 ${j+1}" type="${q.kind==='single'?'radio':'checkbox'}" name="${code}" data-answer="${j}" ${q.correct.includes(j)?'checked':''}>
+    <input aria-label="选项 ${j+1}" maxlength="1000" data-choice="${j}" placeholder="选项 ${j+1}" value="${esc(v)}">
+    ${q.options.length>2?`<button data-act="minus" data-pos="${j}" aria-label="删除选项">×</button>`:''}</div>`).join('')}
+    ${q.options.length<6?'<button data-act="plus" class="quiet">＋ 添加选项</button>':''}
+    ${stop?`<label>答错提示（填写后允许重答一次）<input maxlength="1000" data-key="hint" value="${esc(q.hint)}"></label>`:''}`}
+    <label>${q.kind==='open'?'参考答案':'答案解析'}<textarea maxlength="1000" rows="2" data-key="explanation">${esc(q.explanation)}</textarea></label></details>`;
+}
+function render(open){
+  status();
+  for(const group of ['stops','quiz']){
+    $(group).innerHTML=d[group].map((q,i)=>question(group,q,i,open)).join('')||
+      (group==='stops'?'<div class="panel"><h3>添加第一道互动题</h3><p>播放到想让学生思考的位置，点「在此处加互动」。支持单选、多选和带追问的问答。</p></div>':'');
+  }
+  $('track').innerHTML=d.stops.map((q,i)=>`<button data-act="locate" data-pos="${i}">${q.at} 秒 · ${types[q.kind]}</button>`).join('');
+  $('quiztools').innerHTML=d.quiz.length===0?'<button data-act="quiz">＋ 创建 3 道测验</button>':d.quiz.length<5?'<button data-act="quiz">＋ 添加单选题</button>':'';
+}
+function blank(at=0){return {at,kind:'single',text:'',options:['',''],correct:[],hint:'',explanation:'',follow:''}}
+function locate(at){$('movie').pause();$('movie').currentTime=at}
+function reveal(id){
+  const box=$(id);box.open=true;box.scrollIntoView({block:'center'});
+}
+main.oninput=e=>{
+  const el=e.target,box=el.closest('details[data-group]');
+  if(el.id==='title')d.title=el.value;
+  else if(box){
+    const {group,index}=box.dataset,q=d[group][index],{key,choice,answer}=el.dataset;
+    if(key==='kind'){
+      q.kind=el.value;q.correct=[];render(box.id);
+    }else if(key==='at'){
+      q.at=Number(el.value);box.querySelector('summary span').textContent=q.at+' 秒 · '+types[q.kind];
+      box.querySelector('[data-act=seek]').dataset.time=q.at;
+      $('track').children[index].textContent=q.at+' 秒 · '+types[q.kind];
+    }else if(key){
+      q[key]=el.value;
+      if(key==='text')box.querySelector('summary b').textContent=q.text||'请填写题目';
+    }else if(choice!=null)q.options[choice]=el.value;
+    else if(answer!=null)q.correct=[...box.querySelectorAll('[data-answer]:checked')].map(v=>Number(v.dataset.answer));
+  }else return;
+  dirty=true;status();
+};
+main.onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b||saving)return;
+  const {act,time,pos}=b.dataset,box=b.closest('details[data-group]');
+  if(['save','preview','publish'].includes(act))return save(act);
+  if(act==='seek')return locate(Number(time));
+  if(act==='locate'){locate(d.stops[pos].at);return reveal('stops'+pos)}
+  let open;
+  if(act==='add'){
+    if(d.stops.length>=30)return notice('最多添加 30 道互动');
+    $('movie').pause();
+    const at=Math.min(work.seconds,Math.round(($('movie').currentTime||work.seconds/2)*10)/10);
+    const existing=d.stops.findIndex(q=>q.at===at);
+    if(existing>=0){notice('该时间已有互动，请移动播放位置');return reveal('stops'+existing)}
+    const q=blank(at);d.stops.push(q);d.stops.sort((a,b)=>a.at-b.at);open='stops'+d.stops.indexOf(q);
+  }else if(act==='quiz'){
+    open='quiz'+d.quiz.length;
+    d.quiz.push(...Array.from({length:d.quiz.length?1:3},()=>blank()));
+  }else{
+    const {group,index}=box.dataset,q=d[group][index];open=box.id;
+    if(act==='remove'){
+      if((q.text||q.options.some(Boolean))&&!confirm('删除这道题及其答案？'))return;
+      d[group].splice(index,1);
+    }else if(act==='plus')q.options.push('');
+    else if(act==='minus'){
+      q.options.splice(+pos,1);q.correct=q.correct.filter(v=>v!==+pos).map(v=>v>+pos?v-1:v);
+    }
+  }
+  dirty=true;render(open);
+  if(open&&$(open))reveal(open);
+};
+async function save(action){
+  if(action==='publish'&&!confirm('确认已核对视频、互动时间和答案？发布后，学习入口和离线包将使用本版内容。'))return;
+  $('movie').pause();saving=true;status();main.inert=true;
+  try{
+    d.stops.sort((a,b)=>a.at-b.at);
+    course=await request('/api/courses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:course.id||'',revision:course.revision,work:work.id,draft:d,action})});
+    history.replaceState(null,'','?edit='+course.id);
+    d=structuredClone(course.draft);dirty=false;render();
+    if(action==='preview'){
+      $('preview').querySelector('iframe').src='/courses/'+course.id+'/play?preview=true';$('preview').showModal();
+    }else notice(action==='publish'?'已发布，可进入课程或下载离线包':'已保存草稿');
+  }catch(err){
+    const match=err.message.match(/^(随堂互动|课末测验)第 (\d+) 题/);
+    render();
+    if(match)reveal((match[1]==='随堂互动'?'stops':'quiz')+(Number(match[2])-1));
+    notice(err.message);
+  }finally{saving=false;main.inert=false;status()}
+}
+$('preview').onclose=()=>$('preview').querySelector('iframe').src='about:blank';
+window.onbeforeunload=e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}};
+async function start(){
+  if(params.has('edit')){
+    course=await request('/api/courses/'+encodeURIComponent(params.get('edit')));
+    work=course.work;d=structuredClone(course.draft);
+  }else{
+    const data=await request('/api/courses');
+    if(!params.has('work'))return catalog(data);
+    work=data.works.find(w=>w.id===params.get('work'));
+    if(!work)throw Error('没有找到这条成片，请重新选择');
+    course={};d={title:work.title||'',stops:[],quiz:[]};
+  }
+  editor();
+}
+start().catch(e=>main.innerHTML='<a href="/courses">‹ 返回课程库</a><p>'+esc(e.message)+'</p>');
+</script>
+</html>

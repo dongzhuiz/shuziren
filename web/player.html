@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>互动网课</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:#f3f6fa;color:#1b263d;margin:0;padding:clamp(14px,3vw,38px)}
+main{margin:auto;max-width:1280px}article{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:20px;align-items:start}
+aside{background:white;border:1px solid #dfe6ef;border-radius:18px;padding:22px;overflow-wrap:anywhere}
+h1{font-size:clamp(22px,3vw,30px);margin:10px 0 20px;overflow-wrap:anywhere}h2{font-size:20px;margin:8px 0 15px}
+p,h2{white-space:pre-wrap}small{color:#566987}strong,a{color:#0865d6}a{text-decoration:none}
+video{width:100%;display:block;aspect-ratio:16/9;border-radius:15px;background:#151f2e}
+button,input,textarea{font:inherit;accent-color:#086ce3}button,label{display:block;border:none;border-radius:11px;padding:11px 14px;cursor:pointer;width:100%;margin-top:10px}
+button{background:#086ce3;color:white;font-weight:600}label,button.light{background:#f1f5fb;color:#213350}label:has(input:checked){background:#e5f0ff;box-shadow:inset 0 0 0 1px #086ce3}
+textarea{border:1px solid #b5c6da;padding:10px;width:100%;border-radius:10px;resize:vertical}
+progress{display:block;width:100%;height:8px;accent-color:#086ce3;margin:14px 0 6px}
+#message{color:#a44418}summary{cursor:pointer}details{padding:10px 0;border-bottom:1px solid #dce4f0}
+@media(max-width:800px){article{grid-template-columns:1fr}aside{padding:16px}}
+</style>
+<main>
+<div id="mode"></div><h1 id="title"></h1>
+<article><section><video id="movie" controls playsinline preload="metadata"></video>
+<progress id="bar"></progress><small id="count"></small>
+<p id="message" role="status"></p></section>
+<aside id="panel" aria-live="polite"></aside></article>
+</main>
+<script>
+const c=__COURSE__;
+const $=id=>document.getElementById(id),v=$('movie'),panel=$('panel'),offline=location.protocol==='file:';
+const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const questions=c.stops.concat(c.quiz),key='talkingme.course.'+c.id+'.'+c.version;
+document.title=$('title').textContent=c.title;
+$('mode').innerHTML=c.preview?'教师试学 · 不计入学习记录':offline?'离线学习':'<a href="/courses">‹ 互动网课</a>';
+v.src=c.video;
+let state={session:crypto.randomUUID(),answers:[],time:0},active=false,last=0;
+if(!c.preview){
+  try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+}
+const answers=state.answers;
+function persist(){
+  if(c.preview)return;
+  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('message').textContent='浏览器未能保存进度，请在本页完成学习。'}
+}
+async function sync(){
+  persist();
+  if(offline||c.preview||!answers.length)return;
+  try{
+    const res=await fetch('/api/courses/'+c.id+'/records/'+state.session,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:c.version,answers})});
+    if(!res.ok){$('message').textContent=(await res.json()).detail;return}
+  }catch{$('message').textContent='记录暂未同步，重新打开课程可重试。'}
+}
+function progress(){
+  $('bar').max=questions.length;$('bar').value=answers.length;
+  $('count').textContent='已完成 '+answers.length+' / '+questions.length+' 题　·　随堂互动 '+c.stops.length+' 次　·　课末测验 '+c.quiz.length+' 题';
+}
+function correct(q,a){return q.kind!=='open'&&a.length===q.correct.length&&a.every(i=>q.correct.includes(i))}
+function display(q,a){return q.kind==='open'?a:a.map(i=>q.options[i]).join('、')}
+function feedback(q,a){
+  const result=q.kind==='open'?'参考答案':correct(q,a.retry||a.first)?'回答正确':'正确答案为 '+display(q,q.correct);
+  return '<strong>'+esc(result)+'</strong><p>'+esc(q.explanation)+'</p>';
+}
+function ask(){
+  active=true;v.pause();
+  const i=answers.length,q=questions[i],stop=i<c.stops.length;
+  const label=stop?'随堂互动 '+(i+1)+' / '+c.stops.length:'课末单选 '+(i-c.stops.length+1)+' / '+c.quiz.length;
+  const follow=state.pending&&q.kind==='open';
+  panel.innerHTML='<strong>'+label+'</strong><h2>'+esc(q.text)+'</h2>'+
+    (state.pending?'<p>首次回答　'+esc(display(q,state.pending))+'</p><p>'+esc(follow?q.follow:q.hint)+'</p>':'')+
+    (q.kind==='open'?'<textarea aria-label="回答" maxlength="2000" rows="4" placeholder="写下你的思考"></textarea>':
+      '<small>'+(q.kind==='multi'?'多选题':'单选题')+'</small>'+q.options.map((o,j)=>'<label><input type="'+(q.kind==='multi'?'checkbox':'radio')+'" name="answer" value="'+j+'"> '+esc(o)+'</label>').join(''))+
+    '<button id="submit">'+(state.pending?(follow?'提交追问':'再次作答'):'提交答案')+'</button><small id="warn"></small>';
+  $('submit').onclick=()=>{
+    const a=q.kind==='open'?panel.querySelector('textarea').value.trim():[...panel.querySelectorAll('input:checked')].map(el=>Number(el.value));
+    if(!a.length){$('warn').textContent='请先作答';return}
+    if(stop&&!state.pending&&(q.kind==='open'?q.follow.trim():!correct(q,a)&&q.hint.trim())){
+      state.pending=a;persist();return ask();
+    }
+    const record=state.pending?{first:state.pending,[follow?'follow':'retry']:a}:{first:a};
+    delete state.pending;answers.push(record);sync();progress();
+    panel.innerHTML='<small>'+label+'</small><h2>'+esc(q.text)+'</h2>'+feedback(q,record)+
+      '<button id="next">'+(stop?'继续学习':answers.length===questions.length?'查看成绩':'下一题')+'</button>';
+    $('next').onclick=()=>{active=false;advance(true)};
+  };
+}
+function finish(){
+  active=false;
+  const score=c.quiz.filter((q,i)=>correct(q,answers[i+c.stops.length].first)).length;
+  panel.innerHTML='<strong>已完成课程</strong><h2>'+(c.quiz.length?'测验 '+Math.round(100*score/c.quiz.length)+' 分 · 答对 '+score+' / '+c.quiz.length+' 题':'全部互动已完成')+'</h2>'+
+    questions.map((q,i)=>{
+      const a=answers[i];
+      return '<details><summary>'+esc(q.text)+'</summary><p>首答　'+esc(display(q,a.first))+'</p>'+
+        (a.retry?'<p>重答　'+esc(display(q,a.retry))+'</p>':'')+
+        (a.follow?'<p>'+esc(q.follow)+'\n'+esc(a.follow)+'</p>':'')+feedback(q,a)+'</details>';
+    }).join('')+'<button id="restart" class="light">重新学习</button>';
+  $('restart').onclick=()=>{if(!c.preview){try{localStorage.removeItem(key)}catch{}}location.reload()};
+}
+function advance(play=false){
+  if(active)return;
+  const q=c.stops[answers.length];
+  const atEnd=v.ended||(v.duration>0&&v.currentTime>=v.duration);
+  if(q&&(v.currentTime>=q.at||atEnd)){
+    if(v.currentTime>q.at+.08)v.currentTime=q.at;
+    state.time=q.at;persist();return ask();
+  }
+  if(state.ended||atEnd||answers.length>c.stops.length){
+    if(!state.ended){state.ended=true;persist()}
+    if(answers.length<questions.length)return ask();
+    if(!document.getElementById('restart'))finish();
+    return;
+  }
+  if(play||!$('start')){
+    panel.innerHTML='<strong>视频讲解</strong><h2>'+(q?'下一次互动在 '+q.at+' 秒':'继续观看至片尾')+'</h2><p>视频到达互动点会自动暂停。'+(c.quiz.length?'看完后进入课末测验，每题只能回答一次。':'')+'</p><button id="start">继续播放</button>';
+    $('start').onclick=()=>v.play().catch(()=>{});
+  }
+  if(play)v.play().catch(()=>{});
+}
+v.onplay=()=>{if(active)v.pause();else advance()};
+v.onplaying=()=>{if($('start'))$('start').hidden=true};
+v.onpause=()=>{if($('start'))$('start').hidden=false};
+v.onseeking=()=>{
+  if(!active)return advance();
+  if(!state.ended&&Math.abs(v.currentTime-Math.min(state.time,v.duration))>.1)
+    v.currentTime=Math.min(state.time,v.duration);
+};
+v.ontimeupdate=()=>{
+  if(!active&&!state.ended){
+    advance();
+    if(!active&&Math.abs(v.currentTime-last)>=1){last=state.time=v.currentTime;persist()}
+  }
+};
+v.onended=()=>advance();
+v.onerror=()=>$('message').textContent='无法播放视频。离线学习请完整解压课件，确保视频与网页在同一目录。';
+v.onloadedmetadata=()=>{
+  if(!state.ended&&state.time)v.currentTime=Math.min(state.time,v.duration);
+  if(state.pending&&!active)ask();else advance();
+};
+progress();sync();advance();
+if($('start')&&!state.time)$('start').textContent='开始学习';
+</script>
+</html>
