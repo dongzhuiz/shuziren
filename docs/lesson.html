@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>三次函数的零点与参数范围 · 互动网课</title>
+  <style>
+    :root {
+      --ink: #152c46;
+      --quiet: #526981;
+      --line: #dce5eb;
+      --blue: #185bb7;
+      --soft: #edf4ff;
+      --teal: #067365;
+      color: var(--ink);
+      background: #f2f6f9;
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, h3, p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--blue); text-decoration: none; }
+    button { cursor: pointer; border: 0; padding: 0; background: none; }
+    button:hover, a:hover { color: var(--blue); }
+    :focus-visible { outline: 3px solid #659ff0; outline-offset: 3px; }
+    button:disabled { cursor: default; color: #8293a4; }
+    header { background: white; border-bottom: 1px solid var(--line); }
+    .wrap { width: min(94%, 1460px); margin: 0 auto; }
+    header .wrap, .topline, .controls, .row, .tools, .meta { display: flex; align-items: center; }
+    header .wrap { height: 62px; gap: 18px; }
+    header strong { font-size: 18px; }
+    header span { color: var(--quiet); border-left: 1px solid var(--line); padding-left: 18px; }
+    header a { margin-left: auto; font-size: 15px; }
+    .topline { justify-content: space-between; margin: 28px 0 22px; gap: 12px; }
+    h1 { font-size: clamp(22px,2.1vw,32px); line-height: 1.35; letter-spacing: .02em; }
+    h2 { font-size: 21px; }
+    h3, legend { font-size: 16px; font-weight: 650; }
+    main { display: grid; grid-template-columns: minmax(0,1fr) clamp(350px,29vw,420px); align-items: start; gap: 24px; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 6px 24px #24487209; }
+    .player { overflow: hidden; }
+    .left, aside, input[type=range] { min-width: 0; }
+    .stage { position: relative; background: #dce6ec; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; cursor: pointer; }
+    .controls { gap: 15px; padding: 14px 19px; font-size: 14px; }
+    .clock, .time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .clock { font-size: 13px; }
+    .play { background: var(--blue); color: white; border-radius: 50%; height: 40px; width: 40px; flex-shrink: 0; display: grid; place-items: center; }
+    .play:hover, .primary:hover { background: #154992; color: white; }
+    .play:disabled { background: #dbe4ed; color: #68809a; }
+    .play::before { content:""; border: 7px solid transparent; border-left: 11px solid currentColor; margin: 0 -10px 0 0; }
+    .play.playing::before { border: 0; border-inline: 4px solid currentColor; height: 14px; width: 4px; margin: 0; }
+    .seek { position: relative; display: flex; align-items: center; flex: 1; min-width: 70px; }
+    input[type=range] { position: relative; appearance: none; width: 100%; height: 6px; border-radius: 5px; margin: 10px 0; background: linear-gradient(to right,var(--blue) var(--played,0%),#dae3eb var(--played,0%)); cursor: pointer; }
+    input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--blue); }
+    .mark { pointer-events: none; position: absolute; top: calc(50% - 5px); width: 10px; height: 10px; background: #dc8623; border: 2px solid white; border-radius: 50%; transform: translateX(-50%); }
+    .mark.done { background: var(--teal); }
+    select { border: 0; padding: 5px 0; background: white; }
+    .tools { justify-content: space-between; gap: 12px; margin: 15px 3px; font-size: 14px; }
+    .tools button { color: var(--blue); }
+    .tools span { color: var(--quiet); flex: 1; }
+    aside { padding: 22px 23px; }
+    .row { justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .meta { gap: 9px; font-size: 14px; color: var(--quiet); }
+    .meta i { display: block; height: 6px; width: 26px; background: #d5dfe9; border-radius: 3px; }
+    .meta i.done { background: var(--teal); }
+    .agenda { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 17px 0; border-top: 1px solid var(--line); }
+    .agenda .time { font-size: 14px; background: var(--soft); color: var(--blue); border-radius: 6px; padding: 4px 8px; }
+    .agenda small { color: var(--quiet); display: block; margin-top: 4px; font-size: 14px; }
+    .agenda .status { margin-left: auto; color: var(--teal); font-size: 14px; flex-shrink: 0; }
+    .agenda:disabled .time { background: #f0f3f6; color: var(--quiet); }
+    .aside-note { font-size: 14px; color: var(--quiet); padding-top: 12px; }
+    .passage { background: var(--soft); border-radius: 11px; padding: 14px; margin: 10px 0 18px; }
+    .passage b { color: var(--blue); display: block; font-size: 14px; margin-bottom: 4px; }
+    .good { color: #095b51; background: #e9f6f1; }
+    .hint { background: #fff4e2; color: #734508; }
+    .hint b { color: inherit; }
+    .minor { color: var(--quiet); font-size: 14px; }
+    .answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .primary, .secondary { font-size: 16px; padding: 11px 13px; font-weight: 600; border-radius: 11px; display: block; width: 100%; margin-top: 16px; }
+    .primary { background: var(--blue); color: white; }
+    .secondary { background: var(--soft); color: var(--blue); }
+    fieldset { padding: 0; border: 0; margin: 16px 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 7px; }
+    .choice { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 7px 0; border: 1px solid #d5e0e9; border-radius: 10px; cursor: pointer; font-size: 15px; }
+    .choice:has(:checked) { border-color: var(--blue); background: var(--soft); color: #133f82; }
+    .choice input { width: 17px; height: 17px; accent-color: var(--blue); flex-shrink: 0; margin: 0; }
+    .counts { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; }
+    .counts .choice { justify-content: center; margin: 0; }
+    textarea { width: 100%; min-height: 122px; resize: vertical; padding: 12px; margin-top: 10px; border: 1px solid #a9bdd1; border-radius: 10px; }
+    .error { color: #a03828; font-size: 14px; }
+    .error:not(:empty) { padding-top: 10px; }
+    .small-link { color: var(--blue); font-size: 14px; }
+    details { margin: 14px 0 0; }
+    summary { cursor: pointer; color: var(--blue); }
+    details p { padding-top: 8px; }
+    .saved { color: var(--quiet); font-size: 13px; margin: 16px 0 0; }
+    #media-error { padding: 16px; }
+    @media(min-width: 941px) {
+      .left { position: sticky; top: 12px; }
+    }
+    @media(max-width: 940px) {
+      main { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .topline { margin: 18px 0 15px; }
+      aside { margin-bottom: 24px; }
+      .wrap { max-width: 760px; }
+    }
+    @media(max-width: 580px) {
+      header .wrap { height: 51px; }
+      header span { font-size: 14px; padding-left: 10px; }
+      .topline { flex-wrap: wrap; gap: 5px; }
+      .controls { padding: 9px 11px; gap: 9px; font-size: 13px; }
+      .play { width: 34px; height: 34px; }
+      .clock { font-size: 11px; }
+      .tools { margin: 11px 0; font-size: 13px; }
+      aside { padding: 17px; }
+      .panel { border-radius: 14px; }
+      .meta i { width: 20px; }
+    }
+    @media(max-width: 420px) {
+      .controls { flex-wrap: wrap; gap: 6px 13px; }
+      .seek { order: -1; flex-basis: 100%; }
+      .clock { font-size: 13px; flex: 1; }
+    }
+    main.testing { display: block; max-width: 660px; margin: 0 auto 28px; }
+    main.testing .left { display: none; }
+    main.testing .choice { padding: 12px; margin: 10px 0; }
+    main.testing legend { font-size: 18px; }
+    .review { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <strong>双师课堂</strong>
+      <span>互动网课</span>
+      <a href="./">返回项目介绍</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="topline">
+      <h1>三次函数的零点与参数范围</h1>
+      <div class="meta" id="progress" aria-live="polite"></div>
+    </div>
+    <main>
+      <div class="left">
+        <section class="panel player" aria-label="课程视频">
+          <div class="stage">
+            <video id="movie" playsinline preload="metadata" aria-label="三次函数双师讲解"></video>
+          </div>
+          <div class="controls">
+            <button id="play" class="play" aria-label="播放" title="播放"></button>
+            <span id="clock" class="clock">00:00 / 01:40</span>
+            <div class="seek">
+              <input id="seek" type="range" aria-label="播放位置" min="0" max="100" step="0.04" value="0">
+              <span class="mark" style="left:58%"></span>
+              <span class="mark" style="left:84%"></span>
+              <span class="mark" style="left:99%"></span>
+            </div>
+            <select id="speed" aria-label="播放速度">
+              <option value=".75">0.75 倍</option>
+              <option value="1" selected>1 倍</option>
+              <option value="1.25">1.25 倍</option>
+              <option value="1.5">1.5 倍</option>
+              <option value="2">2 倍</option>
+            </select>
+            <button id="mute">静音</button>
+          </div>
+          <p id="media-error" class="error" role="alert" hidden></p>
+        </section>
+        <div class="tools">
+          <button id="replay">重听前 8 秒</button>
+          <span id="status" role="status"></span>
+          <a id="download" download="三次函数的零点与参数范围.mp4">下载视频</a>
+        </div>
+      </div>
+      <aside class="panel" aria-label="互动面板">
+        <div id="content"></div>
+        <p id="error" class="error" role="alert"></p>
+        <div class="saved" id="saved" role="status"></div>
+
+      </aside>
+    </main>
+  </div>
+  <audio id="student" preload="none"></audio>
+  <script>
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const movie = $("movie");
+  const student = $("student");
+  const content = $("content");
+  const base = "./";
+  const storageKey = "shuziren.demo.cubic100.v1";
+  const points = [58, 84, 100];
+  const quiz = [
+    {
+      title: "方程 x³ − 3x − 1 = 0 的实根，对应哪两条图线交点的横坐标？",
+      choices: ["y = x³ − 3x 与 y = −1", "y = x³ − 3x 与 y = 1", "y = x³ − 3x 与 y = 0", "y = x³ − 3x 与 y = x"],
+      correct: "B",
+      explanation: "移项得到 x³ − 3x = 1。曲线上纵坐标为 1 的点都在水平线 y = 1 上。"
+    },
+    {
+      title: "函数 g(x) = x³ − 3x 在哪个区间内单调递减？",
+      choices: ["(−∞, −1)", "(1, +∞)", "(−2, 2)", "(−1, 1)"],
+      correct: "D",
+      explanation: "g′(x) = 3(x² − 1)。当 −1 < x < 1 时，导数为负。区间 (−2, 2) 还包含导数为正的部分。"
+    },
+    {
+      title: "当 a = −2 时，方程 x³ − 3x − a = 0 有哪些不同的实根？",
+      choices: ["−2 和 1", "−1 和 2", "只有 1", "−2、0 和 1"],
+      correct: "A",
+      explanation: "代入后得到 x³ − 3x + 2 = (x + 2)(x − 1)²。根 1 虽然出现两次，仍只对应一个横坐标。"
+    },
+    {
+      title: "将一次项系数改成 −12 后，方程 x³ − 12x − 10 = 0 有几个不同的实根？",
+      choices: ["1 个", "2 个", "3 个", "0 个"],
+      correct: "C",
+      explanation: "令 h(x) = x³ − 12x。由 h′(x) = 3x² − 12 得驻点 ±2，极大值为 16，极小值为 −16。水平线 y = 10 在两者之间，与曲线有三个交点。"
+    }
+  ];
+  const letters = "ABCD";
+  const titles = ["错因辨析", "多解与变式", "教会数字学生"];
+  const prompts = ["相切时有几个不同的根？", "改变系数，哪些步骤要重算？", "用自己的话解释二重根"];
+  const reasons = {
+    only_touch: "水平线相切时，整条曲线只有一个交点。",
+    double: "二重根要算成两个不同的根。",
+    same_x: "切点只对应一个横坐标，右边还有一个交点。",
+    turns: "有两个驻点，就一定有两个不同的根。"
+  };
+  const options = {
+    derivative: "导数的表达式",
+    method: "把实根个数转成水平线与曲线交点个数的思路",
+    stationary: "驻点的横坐标",
+    values: "极大值和极小值"
+  };
+
+  function newSession() {
+    return { id: crypto.randomUUID(), time: 0, answers: {} };
+  }
+
+  function loadSession() {
+    try {
+      const previous = JSON.parse(localStorage.getItem(storageKey));
+      if (previous && previous.id && previous.answers && Number.isFinite(previous.time)) return previous;
+    } catch {}
+    return newSession();
+  }
+
+  let session = loadSession();
+  let answers = session.answers;
+  let active = null;
+  let animation = null;
+  let savedSecond = -1;
+
+
+  function diagnosisRight(item) {
+    return item?.count === 2 && item.reason === "same_x";
+  }
+
+  function transferRight() {
+    return answers.transfer?.length === 3 && !answers.transfer.includes("method");
+  }
+
+  function completed() {
+    if (answers.why) return 3;
+    if (answers.transfer) return 2;
+    if (diagnosisRight(answers.first) || answers.retry) return 1;
+    return 0;
+  }
+
+  function localSave() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(session));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function saveAnswers() {
+    $("saved").textContent = localSave() ? "作答已保存在当前浏览器。" : "当前浏览器无法保存进度，请在完成后导出记录。";
+  }
+
+  function clock(t) {
+    const seconds = Math.floor(t);
+    return String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(seconds % 60).padStart(2,"0");
+  }
+
+  function showProgress() {
+    const count = completed();
+    $("progress").innerHTML = points.map((_, i) => '<i class="' + (i < count ? "done" : "") + '"></i>').join("") +
+      "随堂互动 " + count + " / 3 · 课末测验 " + quizCount() + " / " + quiz.length;
+    document.querySelectorAll(".mark").forEach((mark, i) => mark.classList.toggle("done", i < count));
+  }
+
+  function heading(title, extra = "") {
+    return '<div class="row"><h2 tabindex="-1">' + title + '</h2>' + extra + '</div>';
+  }
+
+  function agenda() {
+    const count = completed();
+    active = null;
+    $("error").textContent = "";
+    $("play").disabled = false;
+    $("status").textContent = "";
+    if (count === 3) {
+      if (quizCount() < quiz.length || session.reviewQuiz) return showQuiz();
+      return summary();
+    }
+    content.innerHTML = heading("随堂互动") + points.map((time, i) => {
+      const status = i < count ? "已完成" : i === count ? "前往" : "";
+      return '<button class="agenda" data-point="' + i + '"' + (i > count ? " disabled" : "") +
+        '><span class="time">' + clock(time) + '</span><span><b>' + titles[i] + '</b><small>' + prompts[i] +
+        '</small></span><span class="status">' + status + '</span></button>';
+    }).join("") + '<p class="aside-note">三次互动后有 4 道课末单选题。作答时间另计，记录保存在本机，请勿填写个人信息。</p>';
+    content.querySelectorAll(".agenda").forEach(button => {
+      const idx = Number(button.dataset.point);
+      button.onclick = () => {
+        if (idx === count) return openQuestion(idx);
+        movie.currentTime = points[idx] - 8;
+        playVideo();
+      };
+    });
+  }
+
+  function choice(name, value, text, type = "radio") {
+    return '<label class="choice"><input type="' + type + '" name="' + name + '" value="' + value + '">' +
+      text + '</label>';
+  }
+
+  function diagnosis() {
+    const retry = Boolean(answers.first);
+    return heading("错因辨析", '<span class="minor">' + (retry ? "提示后重答" : "首次作答") + '</span>') +
+      (retry ? '<div class="passage hint"><b>再看一次图像</b>沿水平线从左向右找，每次只记录新的横坐标。相切处和曲线右侧分别发生了什么？</div>'
+             : '<div class="passage"><b>数字学生</b>“相切的地方碰了两次，所以还是有三个不同的根。”</div>') +
+      '<fieldset><legend>当 a = 2 时，有几个不同的实根？</legend><div class="counts">' +
+      [1,2,3].map(n => choice("count",n,n+" 个")).join("") + '</div></fieldset>' +
+      '<fieldset><legend>你的理由是什么？</legend>' +
+      Object.entries(reasons).map(([key,val]) => choice("reason",key,val)).join("") + '</fieldset>';
+  }
+
+  function transfer() {
+    return heading("多解与变式") +
+      '<div class="passage">把原方程改成 <bdi>x³ − 12x − a = 0</bdi>，仍要求有三个不同实根。</div>' +
+      '<fieldset><legend>哪些项目需要重新计算？（多选）</legend>' +
+      Object.entries(options).map(([key,val]) => choice("transfer",key,val,"checkbox")).join("") + '</fieldset>';
+  }
+
+  function teach() {
+    const follow = Boolean(answers.correction);
+    const sentence = follow ? "为什么二重根只算一个不同的根？" : "我懂了，端点要去掉，因为那里只有一个实根。";
+    return heading("教会数字学生", '<button type="button" class="small-link" id="listen">听一遍</button>') +
+      '<div class="passage"><b>数字学生' + (follow ? "追问" : "") + '</b>“' + sentence + '”</div>' +
+      '<label for="explain"><b>' + (follow ? "用你自己的话回答他。" : "以 a = 2 为例，纠正这句话。") +
+      '</b></label><textarea id="explain" name="explain" maxlength="600" placeholder="写下你的解释…"></textarea>';
+  }
+
+  function readStudent() {
+    student.src = base + (answers.correction ? "why.mp3" : "student.mp3");
+    student.play().catch(() => {
+      if (active === 2 && student.error) $("error").textContent = "语音暂时无法播放，可以读题作答。";
+    });
+  }
+
+  function openQuestion(index) {
+    movie.pause();
+    student.pause();
+    active = index;
+    session.time = points[index];
+    if (movie.readyState && movie.currentTime !== session.time) movie.currentTime = session.time;
+    $("play").disabled = true;
+    $("status").textContent = "已暂停，等你作答";
+    $("error").textContent = "";
+    const title = index === 2 ? (answers.correction ? "完成讲解" : "提交解释") : "提交作答";
+    content.innerHTML = '<form id="question">' + [diagnosis,transfer,teach][index]() +
+      '<button class="primary" type="submit">' + title + '</button></form>';
+    $("question").onsubmit = submit;
+    if (index === 2) {
+      $("listen").onclick = readStudent;
+      readStudent();
+    }
+    localSave();
+    focusQuestion();
+  }
+
+  function focusQuestion() {
+    content.querySelector("h2").focus({preventScroll:true});
+    if (matchMedia("(max-width: 940px)").matches) content.scrollIntoView({block:"nearest"});
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    student.pause();
+    const data = new FormData(event.currentTarget);
+    $("error").textContent = "";
+    if (active === 0) {
+      if (!data.has("count") || !data.has("reason")) {
+        $("error").textContent = "请同时选择实根个数和理由。";
+        return;
+      }
+      const key = answers.first ? "retry" : "first";
+      answers[key] = {count: Number(data.get("count")), reason: data.get("reason")};
+    } else if (active === 1) {
+      const choices = data.getAll("transfer");
+      if (!choices.length) {
+        $("error").textContent = "请至少勾选一项。";
+        return;
+      }
+      answers.transfer = choices;
+    } else {
+      const text = data.get("explain").trim();
+      if (!text) {
+        $("error").textContent = "请先写下你的解释。";
+        return;
+      }
+      answers[answers.correction ? "why" : "correction"] = text;
+    }
+    saveAnswers();
+    showProgress();
+    if (completed() === active) return openQuestion(active);
+    if (active === 2) return agenda();
+    const first = active === 0;
+    const right = first ? diagnosisRight(answers.retry || answers.first) : transferRight();
+    const message = first
+      ? "当 a = 2 时，左侧切点和右侧交点的横坐标分别是 −1 和 2。两个不同的横坐标，对应两个不同的根。"
+      : "数交点的思路可以沿用。导数、驻点横坐标和两个极值都要重算。";
+    content.innerHTML = heading(right ? "判断正确" : "对照解析") +
+      '<p class="passage ' + (right ? "good" : "hint") + '">' + message + '</p>' +
+      '<button id="continue" class="primary">继续看' + (first ? "双师辨析" : "白板推演") + '</button>';
+    $("status").textContent = "已提交";
+    $("continue").onclick = () => {
+      agenda();
+      playVideo();
+    };
+    focusQuestion();
+  }
+
+  function quizCount() {
+    return quiz.filter((_, i) => answers["quiz" + (i + 1)] !== undefined).length;
+  }
+
+  function showQuiz() {
+    movie.pause();
+    student.pause();
+    active = points.length;
+    document.querySelector("main").classList.add("testing");
+    const index = quizCount() - (session.reviewQuiz ? 1 : 0);
+    const item = quiz[index];
+    const key = "quiz" + (index + 1);
+    const selected = answers[key];
+    $("error").textContent = "";
+    const title = heading("课末测验", '<span class="minor">第 ' + (index + 1) + ' / ' + quiz.length + ' 题</span>');
+    if (selected) {
+      const right = selected === item.correct;
+      content.innerHTML = title + '<h3>' + item.title + '</h3>' +
+        '<p class="review">你的选择 · ' + selected + '　' + item.choices[letters.indexOf(selected)] + '</p>' +
+        '<div class="passage ' + (right ? "good" : "hint") + '"><b>' +
+        (right ? "回答正确" : "正确答案 · " + item.correct + "　" + item.choices[letters.indexOf(item.correct)]) +
+        '</b>' + item.explanation + '</div>' +
+        '<button class="primary" id="next-quiz">' + (index + 1 === quiz.length ? "查看学习小结" : "下一题") + '</button>';
+      $("next-quiz").onclick = () => {
+        session.reviewQuiz = false;
+        localSave();
+        if (quizCount() < quiz.length) return showQuiz();
+        document.querySelector("main").classList.remove("testing");
+        agenda();
+        focusQuestion();
+      };
+    } else {
+      content.innerHTML = title + '<p class="minor">单选，每题 25 分。提交后显示解析，每题只能作答一次。</p>' +
+        '<form id="quiz-form"><fieldset><legend>' + item.title + '</legend>' +
+        item.choices.map((text, i) => choice("answer", letters[i], letters[i] + "　" + text)).join("") +
+        '</fieldset><button class="primary" type="submit">提交答案</button></form>';
+      $("quiz-form").onsubmit = event => {
+        event.preventDefault();
+        if (answers[key] !== undefined) return;
+        const answer = new FormData(event.currentTarget).get("answer");
+        if (!answer) {
+          $("error").textContent = "请先选择一个答案。";
+          return;
+        }
+        answers[key] = answer;
+        session.reviewQuiz = true;
+        saveAnswers();
+        showProgress();
+        showQuiz();
+      };
+    }
+    focusQuestion();
+  }
+
+  function results() {
+    const describe = item => item.count + " 个。" + reasons[item.reason];
+    const details = quiz.map((item, i) => {
+      const selected = answers["quiz" + (i + 1)];
+      return {
+        题目: item.title, 选择: selected, 选项: item.choices[letters.indexOf(selected)],
+        正确答案: item.correct, 得分: selected === item.correct ? 25 : 0, 解析: item.explanation
+      };
+    });
+    const record = {
+      课程: "三次函数的零点与参数范围",
+      首答: describe(answers.first),
+      首答正确: diagnosisRight(answers.first),
+      提示后重答: answers.retry ? describe(answers.retry) : null,
+      重答正确: answers.retry ? diagnosisRight(answers.retry) : null,
+      变式选择: answers.transfer.map(key => options[key]),
+      变式正确: transferRight(),
+      纠正原话: answers.correction,
+      追问原话: answers.why,
+      课末测验: details,
+      测验总分: details.reduce((sum, item) => sum + item.得分, 0)
+    };
+    return record;
+  }
+
+  function summary() {
+    const report = results();
+    const first = diagnosisRight(answers.first) ? "首答正确" :
+      diagnosisRight(answers.retry) ? "提示后答对" : "提示后仍需复习";
+    content.innerHTML = heading("学习小结") +
+      '<h3>课末测验 · ' + report.测验总分 + ' / 100 分</h3>' +
+      '<details><summary>查看 4 道题的选择与解析</summary>' +
+      report.课末测验.map((item, i) => '<div class="review"><b>' + (i + 1) + '. ' + item.题目 +
+        '</b><p>选择 ' + item.选择 + ' · 正确答案 ' + item.正确答案 + ' · ' + item.得分 +
+        ' 分</p><p class="minor">' + item.解析 + '</p></div>').join("") +
+      '</details><div class="review"></div>' +
+      '<p>错因辨析 · ' + first + '</p><p>变式迁移 · ' + (transferRight() ? "选择正确" : "需要复习") + '</p>' +
+      '<div class="passage good"><b>对照自己的解释</b>当 a = 2 时，(x + 1)²(x − 2) = 0。重复的因子给出同一个横坐标 −1，另一个根是 2。因此有两个不同的实根。</div>' +
+      '<details open><summary>我的讲解</summary><p class="answer" id="mine"></p><p class="answer" id="follow"></p></details>' +
+      '<button class="primary" id="export">导出学习记录</button>' +
+      '<button class="secondary" id="restart">重新试学</button>';
+    $("mine").textContent = "纠正：" + answers.correction;
+    $("follow").textContent = "追问：" + answers.why;
+    $("export").onclick = () => {
+      const data = new Blob([JSON.stringify(results(),null,2)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(data);
+      a.download = "三次函数学习记录-" + session.id.slice(0,8) + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href),1000);
+    };
+    $("restart").onclick = () => {
+      if (!confirm("重新开始会替换当前浏览器的试学进度。需要保留本次原话时，请先导出记录。现在重新开始吗？")) return;
+      session = newSession();
+      answers = session.answers;
+      movie.pause();
+      movie.currentTime = 0;
+      localSave();
+      $("saved").textContent = "";
+      showProgress();
+      agenda();
+      playVideo();
+    };
+  }
+
+  function updateClock() {
+    const time = movie.currentTime;
+    $("clock").textContent = clock(time) + " / 01:40";
+    $("seek").value = time;
+    $("seek").style.setProperty("--played", time + "%");
+    $("seek").setAttribute("aria-valuetext", clock(time));
+    if (active !== null) return;
+    const index = completed();
+    if (index < points.length && time >= points[index] - .001) {
+      openQuestion(index);
+      return;
+    }
+    session.time = time;
+    if (Math.floor(time) !== savedSecond) {
+      savedSecond = Math.floor(time);
+      localSave();
+    }
+  }
+
+  function tick() {
+    updateClock();
+    if (!movie.paused) animation = requestAnimationFrame(tick);
+  }
+
+  function playVideo() {
+    student.pause();
+    if (active !== null) return;
+    if (matchMedia("(max-width: 940px)").matches && movie.getBoundingClientRect().top < 0) {
+      movie.scrollIntoView({block: "start"});
+    }
+    if (movie.ended) movie.currentTime = 0;
+    movie.play().catch(error => {
+      if (error.name !== "AbortError") $("status").textContent = "无法自动播放，请点播放按钮。";
+    });
+  }
+
+  function toggle() {
+    if (movie.paused) playVideo();
+    else movie.pause();
+  }
+
+  function controls() {
+    const title = movie.paused ? "播放" : "暂停";
+    $("play").title = title;
+    $("play").setAttribute("aria-label", title);
+    $("play").classList.toggle("playing", !movie.paused);
+  }
+
+  movie.onplay = () => {
+    if (active !== null) {
+      movie.pause();
+      return;
+    }
+    controls();
+    $("status").textContent = "";
+    cancelAnimationFrame(animation);
+    tick();
+  };
+  movie.onpause = () => {
+    cancelAnimationFrame(animation);
+    controls();
+    updateClock();
+    localSave();
+  };
+  movie.onended = updateClock;
+  movie.ontimeupdate = updateClock;
+  movie.onseeked = updateClock;
+  movie.onloadedmetadata = () => {
+    const limit = points[completed()] ?? 100;
+    if (location.hash === "#question" && completed() < points.length) {
+      history.replaceState(null, "", location.pathname);
+      openQuestion(completed());
+    } else if (session.time > 0) movie.currentTime = Math.min(session.time, limit);
+    updateClock();
+  };
+  movie.onerror = () => {
+    $("media-error").hidden = false;
+    $("media-error").textContent = "视频加载失败，请检查网络后刷新页面。";
+  };
+  $("seek").oninput = event => {
+    const index = completed();
+    const target = Number(event.target.value);
+    if (index < points.length && target >= points[index]) {
+      if (active !== index) openQuestion(index);
+      updateClock();
+      return;
+    }
+    student.pause();
+    if (active !== null) agenda();
+    movie.currentTime = target;
+    updateClock();
+  };
+  $("speed").onchange = event => { movie.playbackRate = Number(event.target.value); };
+  $("mute").onclick = () => {
+    student.muted = movie.muted = !movie.muted;
+    $("mute").textContent = movie.muted ? "开声音" : "静音";
+  };
+  $("replay").onclick = () => {
+    agenda();
+    movie.currentTime = Math.max(0, movie.currentTime - 8);
+    playVideo();
+  };
+  $("play").onclick = movie.onclick = toggle;
+
+  window.addEventListener("pagehide", localSave);
+  document.addEventListener("keydown", event => {
+    if (event.code === "Space" && event.target === document.body) {
+      event.preventDefault();
+      toggle();
+    }
+  });
+
+  $("download").href = base + "lesson.mp4";
+  movie.poster = base + "poster.jpg";
+  movie.src = base + "lesson.mp4";
+  agenda();
+  showProgress();
+  if (Object.keys(answers).length) saveAnswers();
+  </script>
+</body>
+</html>
